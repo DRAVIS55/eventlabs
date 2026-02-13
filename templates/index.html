@@ -1,0 +1,1719 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Secure Ticket System - Session Based QR</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, #ff4d4d 0%, #ffffff 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        header {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            border-left: 5px solid #ff4d4d;
+        }
+        
+        h1 {
+            color: #ff4d4d;
+            margin-bottom: 10px;
+        }
+        
+        h2 {
+            color: #333;
+            margin-bottom: 15px;
+            border-bottom: 2px solid #ff4d4d;
+            padding-bottom: 5px;
+        }
+        
+        h3 {
+            color: #ff4d4d;
+            margin-bottom: 10px;
+        }
+        
+        .user-info {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #f5f5f5;
+            padding: 10px 15px;
+            border-radius: 5px;
+        }
+        
+        .session-info {
+            font-size: 12px;
+            color: #666;
+            margin-top: 5px;
+        }
+        
+        .btn {
+            background: #ff4d4d;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.3s;
+            margin: 0 5px;
+        }
+        
+        .btn:hover {
+            background: #ff3333;
+            transform: translateY(-2px);
+            box-shadow: 0 2px 4px rgba(255, 77, 77, 0.3);
+        }
+        
+        .btn-secondary {
+            background: #666;
+        }
+        
+        .btn-secondary:hover {
+            background: #555;
+        }
+        
+        .btn-outline {
+            background: transparent;
+            border: 2px solid #ff4d4d;
+            color: #ff4d4d;
+        }
+        
+        .btn-outline:hover {
+            background: #ff4d4d;
+            color: white;
+        }
+        
+        .btn-small {
+            padding: 5px 10px;
+            font-size: 12px;
+        }
+        
+        .card {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            border-left: 3px solid #ff4d4d;
+        }
+        
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .event-card {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s;
+            border: 1px solid #ff4d4d;
+        }
+        
+        .event-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 6px 12px rgba(255, 77, 77, 0.2);
+        }
+        
+        .ticket-status {
+            display: inline-block;
+            padding: 3px 8px;
+            border-radius: 3px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+        
+        .status-valid {
+            background: #4CAF50;
+            color: white;
+        }
+        
+        .status-invalid {
+            background: #ff4d4d;
+            color: white;
+        }
+        
+        .status-warning {
+            background: #ff9800;
+            color: white;
+        }
+        
+        .qr-container {
+            background: #f9f9f9;
+            padding: 15px;
+            border-radius: 5px;
+            margin: 10px 0;
+            word-break: break-all;
+            font-family: monospace;
+            border: 1px dashed #ff4d4d;
+            position: relative;
+            text-align: center;
+        }
+        
+        .qr-image {
+            max-width: 200px;
+            margin: 10px auto;
+            border: 2px solid #fff;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            border-radius: 5px;
+        }
+        
+        .qr-expiry {
+            font-size: 11px;
+            color: #666;
+            margin-top: 5px;
+        }
+        
+        .countdown-timer {
+            font-weight: bold;
+            color: #ff4d4d;
+        }
+        
+        .form-group {
+            margin-bottom: 15px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            color: #333;
+            font-weight: bold;
+        }
+        
+        .form-group input, .form-group select {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 3px;
+        }
+        
+        .form-group input:focus, .form-group select:focus {
+            outline: none;
+            border-color: #ff4d4d;
+        }
+        
+        .alert {
+            padding: 10px 15px;
+            border-radius: 5px;
+            margin-bottom: 15px;
+        }
+        
+        .alert-success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        
+        .alert-error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        
+        .alert-info {
+            background: #d1ecf1;
+            color: #0c5460;
+            border: 1px solid #bee5eb;
+        }
+        
+        .nav-tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            background: white;
+            padding: 10px;
+            border-radius: 5px;
+            flex-wrap: wrap;
+        }
+        
+        .tab-btn {
+            background: none;
+            border: none;
+            padding: 10px 20px;
+            cursor: pointer;
+            color: #666;
+            font-size: 16px;
+            border-bottom: 2px solid transparent;
+        }
+        
+        .tab-btn.active {
+            color: #ff4d4d;
+            border-bottom-color: #ff4d4d;
+        }
+        
+        .tab-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        
+        .tab-content {
+            display: none;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        .ticket-item {
+            background: #f9f9f9;
+            padding: 15px;
+            border-radius: 5px;
+            margin-bottom: 10px;
+            border-left: 3px solid #ff4d4d;
+        }
+        
+        .loading {
+            text-align: center;
+            padding: 20px;
+            color: #666;
+        }
+        
+        .badge {
+            background: #ff4d4d;
+            color: white;
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-size: 12px;
+            margin-left: 5px;
+        }
+        
+        /* Modal Styles */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.5);
+        }
+        
+        .modal-content {
+            background-color: white;
+            margin: 15% auto;
+            padding: 20px;
+            border-radius: 10px;
+            width: 90%;
+            max-width: 500px;
+            position: relative;
+            border-left: 5px solid #ff4d4d;
+        }
+        
+        .close {
+            position: absolute;
+            right: 20px;
+            top: 10px;
+            font-size: 28px;
+            font-weight: bold;
+            cursor: pointer;
+            color: #666;
+        }
+        
+        .close:hover {
+            color: #ff4d4d;
+        }
+        
+        .modal-tabs {
+            display: flex;
+            margin-bottom: 20px;
+            border-bottom: 2px solid #eee;
+        }
+        
+        .modal-tab {
+            flex: 1;
+            padding: 10px;
+            text-align: center;
+            cursor: pointer;
+            background: none;
+            border: none;
+            color: #666;
+        }
+        
+        .modal-tab.active {
+            color: #ff4d4d;
+            border-bottom: 2px solid #ff4d4d;
+        }
+        
+        .modal-form {
+            display: none;
+        }
+        
+        .modal-form.active {
+            display: block;
+        }
+        
+        /* Verification Modal */
+        .numbers-container {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin: 30px 0;
+        }
+        
+        .number-btn {
+            width: 80px;
+            height: 80px;
+            border: 3px solid #ff4d4d;
+            background: white;
+            color: #ff4d4d;
+            font-size: 32px;
+            font-weight: bold;
+            border-radius: 50%;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .number-btn:hover {
+            background: #ff4d4d;
+            color: white;
+            transform: scale(1.1);
+            box-shadow: 0 5px 15px rgba(255, 77, 77, 0.3);
+        }
+        
+        .number-btn.selected {
+            background: #ff4d4d;
+            color: white;
+        }
+        
+        .number-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+        
+        .verification-timer {
+            font-size: 24px;
+            font-weight: bold;
+            color: #ff4d4d;
+            margin: 20px 0;
+            text-align: center;
+        }
+        
+        .verification-timer.warning {
+            color: #ff9800;
+        }
+        
+        .transfer-item {
+            background: #f9f9f9;
+            padding: 15px;
+            border-radius: 5px;
+            margin-bottom: 10px;
+            border-left: 3px solid #ff4d4d;
+        }
+        
+        .squad-item {
+            background: #f9f9f9;
+            padding: 15px;
+            border-radius: 5px;
+            margin-bottom: 10px;
+            border-left: 3px solid #ff4d4d;
+            cursor: pointer;
+        }
+        
+        .squad-item:hover {
+            background: #f0f0f0;
+        }
+        
+        .session-item {
+            background: #f9f9f9;
+            padding: 15px;
+            border-radius: 5px;
+            margin-bottom: 10px;
+            border-left: 3px solid #ff4d4d;
+        }
+        
+        .session-current {
+            border-left: 3px solid #4CAF50;
+            background: #e8f5e9;
+        }
+        
+        .scanner-container {
+            background: #000;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        
+        .scanner-placeholder {
+            color: white;
+            padding: 40px;
+            border: 2px dashed #ff4d4d;
+            border-radius: 10px;
+        }
+        
+        .scan-result {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 5px;
+        }
+        
+        .scan-success {
+            background: #d4edda;
+            color: #155724;
+        }
+        
+        .scan-error {
+            background: #f8d7da;
+            color: #721c24;
+        }
+        
+        .flex-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+        
+        .tooltip {
+            position: relative;
+            display: inline-block;
+        }
+        
+        .tooltip .tooltiptext {
+            visibility: hidden;
+            width: 200px;
+            background-color: #555;
+            color: #fff;
+            text-align: center;
+            border-radius: 6px;
+            padding: 5px;
+            position: absolute;
+            z-index: 1;
+            bottom: 125%;
+            left: 50%;
+            margin-left: -100px;
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+        
+        .tooltip:hover .tooltiptext {
+            visibility: visible;
+            opacity: 1;
+        }
+        
+        .checkmark {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            display: block;
+            stroke-width: 2;
+            stroke: #4CAF50;
+            stroke-miterlimit: 10;
+            margin: 20px auto;
+            animation: fill 0.4s ease-in-out 0.4s forwards, scale 0.3s ease-in-out 0.9s both;
+        }
+        
+        .checkmark__circle {
+            stroke-dasharray: 166;
+            stroke-dashoffset: 166;
+            stroke-width: 2;
+            stroke-miterlimit: 10;
+            stroke: #4CAF50;
+            fill: none;
+            animation: stroke 0.6s cubic-bezier(0.65, 0, 0.45, 1) forwards;
+        }
+        
+        .checkmark__check {
+            transform-origin: 50% 50%;
+            stroke-dasharray: 48;
+            stroke-dashoffset: 48;
+            animation: stroke 0.3s cubic-bezier(0.65, 0, 0.45, 1) 0.8s forwards;
+        }
+        
+        @keyframes stroke {
+            100% {
+                stroke-dashoffset: 0;
+            }
+        }
+        
+        @keyframes scale {
+            0%, 100% {
+                transform: none;
+            }
+            50% {
+                transform: scale3d(1.1, 1.1, 1);
+            }
+        }
+        
+        @keyframes fill {
+            100% {
+                box-shadow: inset 0px 0px 0px 30px #d4edda;
+            }
+        }
+    </style>
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.1/build/qrcode.min.js"></script>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🎫 Secure Ticket System - Session Based QR</h1>
+            <div class="user-info">
+                <div>
+                    <span id="userStatus">Loading user info...</span>
+                    <div id="sessionInfo" class="session-info"></div>
+                </div>
+                <div>
+                    <button class="btn btn-outline" id="loginBtn" onclick="showLoginModal()">Login</button>
+                    <button class="btn btn-outline" id="registerBtn" onclick="showRegisterModal()">Register</button>
+                    <button class="btn" id="sessionsBtn" onclick="showSessionsModal()" style="display: none;">Sessions</button>
+                    <button class="btn" id="logoutBtn" onclick="logout()" style="display: none;">Logout</button>
+                </div>
+            </div>
+        </header>
+        
+        <div class="nav-tabs">
+            <button class="tab-btn active" onclick="showTab('events')">🎪 Events</button>
+            <button class="tab-btn" onclick="showTab('my-tickets')" disabled>🎫 My Tickets</button>
+            <button class="tab-btn" onclick="showTab('scanner')" disabled>📱 QR Scanner</button>
+            <button class="tab-btn" onclick="showTab('transfers')" disabled>🔄 Transfers</button>
+            <button class="tab-btn" onclick="showTab('squads')" disabled>👥 Squads</button>
+        </div>
+        
+        <!-- Events Tab -->
+        <div id="events-tab" class="tab-content active">
+            <div class="card">
+                <h2>Upcoming Events</h2>
+                <div id="events-grid" class="grid">
+                    <div class="loading">Loading events...</div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- My Tickets Tab -->
+        <div id="my-tickets-tab" class="tab-content">
+            <div class="card">
+                <div class="flex-row">
+                    <h2>My Tickets</h2>
+                    <button class="btn btn-small btn-secondary" onclick="loadMyTickets()">🔄 Refresh</button>
+                </div>
+                <div id="tickets-list">
+                    <div class="loading">Loading your tickets...</div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Scanner Tab -->
+        <div id="scanner-tab" class="tab-content">
+            <div class="card">
+                <h2>QR Code Scanner</h2>
+                <div class="scanner-container">
+                    <div class="scanner-placeholder" id="scannerPlaceholder">
+                        <p>📷 Enter QR Code to Scan</p>
+                        <div class="form-group">
+                            <input type="text" id="scanQRInput" placeholder="Paste or type QR code here">
+                        </div>
+                        <button class="btn" onclick="scanQRCode()">Scan QR Code</button>
+                    </div>
+                </div>
+                <div id="scanResult" style="display: none;"></div>
+            </div>
+        </div>
+        
+        <!-- Transfers Tab -->
+        <div id="transfers-tab" class="tab-content">
+            <div class="card">
+                <h2>Transfer Ticket</h2>
+                <form id="transferForm">
+                    <div class="form-group">
+                        <label>Ticket ID:</label>
+                        <input type="number" id="transferTicketId" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Transfer to Username:</label>
+                        <input type="text" id="transferUsername" required>
+                    </div>
+                    <button type="submit" class="btn">Transfer Ticket</button>
+                </form>
+                <div id="transferResult" class="alert" style="display: none;"></div>
+                
+                <h3 style="margin-top: 20px;">Pending Transfers</h3>
+                <div id="pending-transfers"></div>
+            </div>
+        </div>
+        
+        <!-- Squads Tab -->
+        <div id="squads-tab" class="tab-content">
+            <div class="card">
+                <h2>Create Squad</h2>
+                <form id="squadForm">
+                    <div class="form-group">
+                        <label>Squad Name:</label>
+                        <input type="text" id="squadName" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Event:</label>
+                        <select id="squadEventId" required>
+                            <option value="">Select an event</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Members (comma-separated usernames):</label>
+                        <input type="text" id="squadMembers" placeholder="user1, user2, user3">
+                    </div>
+                    <button type="submit" class="btn">Create Squad</button>
+                </form>
+                <div id="squadResult" class="alert" style="display: none;"></div>
+                
+                <h3 style="margin-top: 20px;">My Squads</h3>
+                <div id="squads-list"></div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Login Modal -->
+    <div id="loginModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal()">&times;</span>
+            <div class="modal-tabs">
+                <button class="modal-tab active" onclick="switchModalTab('login')">Login</button>
+                <button class="modal-tab" onclick="switchModalTab('register')">Register</button>
+            </div>
+            
+            <!-- Login Form -->
+            <div id="login-form" class="modal-form active">
+                <h2>Login</h2>
+                <div class="form-group">
+                    <label>Username:</label>
+                    <input type="text" id="loginUsername" required>
+                </div>
+                <div class="form-group">
+                    <label>Password:</label>
+                    <input type="password" id="loginPassword" required>
+                </div>
+                <button class="btn" onclick="submitLogin()">Login</button>
+                <div id="loginError" class="alert alert-error" style="display: none; margin-top: 10px;"></div>
+            </div>
+            
+            <!-- Register Form -->
+            <div id="register-form" class="modal-form">
+                <h2>Register</h2>
+                <div class="form-group">
+                    <label>Username:</label>
+                    <input type="text" id="registerUsername" required>
+                </div>
+                <div class="form-group">
+                    <label>Email:</label>
+                    <input type="email" id="registerEmail">
+                </div>
+                <div class="form-group">
+                    <label>Password:</label>
+                    <input type="password" id="registerPassword" required>
+                </div>
+                <div class="form-group">
+                    <label>Confirm Password:</label>
+                    <input type="password" id="registerConfirmPassword" required>
+                </div>
+                <button class="btn" onclick="submitRegister()">Register</button>
+                <div id="registerError" class="alert alert-error" style="display: none; margin-top: 10px;"></div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Sessions Modal -->
+    <div id="sessionsModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeSessionsModal()">&times;</span>
+            <h2>Active Sessions</h2>
+            <div id="sessionsList"></div>
+            <button class="btn" onclick="endOtherSessions()">End Other Sessions</button>
+        </div>
+    </div>
+    
+    <!-- Verification Modal -->
+    <div id="verificationModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeVerificationModal()">&times;</span>
+            <h2>🔐 Verify Your Ticket</h2>
+            <div id="verificationContent">
+                <div class="ticket-info" id="verificationTicketInfo"></div>
+                <div class="challenge-box">
+                    <div class="challenge-title">Select the correct number:</div>
+                    <div class="numbers-container" id="verificationNumbers"></div>
+                </div>
+                <div class="verification-timer" id="verificationTimer">Time remaining: <span id="verificationTime">02:00</span></div>
+                <div id="verificationResult" class="alert" style="display: none;"></div>
+                <button class="btn" id="verifySubmitBtn" onclick="submitVerification()" disabled>Verify Selection</button>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        let isLoggedIn = false;
+        let currentUsername = '';
+        let currentSessionId = null;
+        let timerIntervals = {};
+        let currentVerification = {
+            qrCode: null,
+            challengeNumbers: [],
+            correctNumber: null,
+            expiresAt: null,
+            selectedNumber: null,
+            ticketId: null
+        };
+        let verificationTimer = null;
+        
+        $(document).ready(function() {
+            checkLoginStatus();
+            loadEvents();
+            loadEventsForDropdown();
+            
+            // Set up form handlers
+            $('#transferForm').submit(function(e) {
+                e.preventDefault();
+                transferTicket();
+            });
+            
+            $('#squadForm').submit(function(e) {
+                e.preventDefault();
+                createSquad();
+            });
+        });
+        
+        function checkLoginStatus() {
+            $.ajax({
+                url: '/api/current-user/',
+                method: 'GET',
+                success: function(response) {
+                    isLoggedIn = response.is_authenticated;
+                    if (isLoggedIn) {
+                        currentUsername = response.username;
+                        currentSessionId = response.session_id;
+                        $('#userStatus').html(`✅ Logged in as: <strong>${currentUsername}</strong>`);
+                        $('#sessionInfo').html(`Session ID: ${currentSessionId}`);
+                        $('#loginBtn, #registerBtn').hide();
+                        $('#sessionsBtn, #logoutBtn').show();
+                        
+                        // Enable tabs
+                        $('.tab-btn').each(function(index) {
+                            if (index > 0) $(this).prop('disabled', false);
+                        });
+                        
+                        // Load user data
+                        loadMyTickets();
+                        loadPendingTransfers();
+                        loadMySquads();
+                    } else {
+                        $('#userStatus').html('⚠️ Not logged in');
+                        $('#sessionInfo').html('');
+                        $('#loginBtn, #registerBtn').show();
+                        $('#sessionsBtn, #logoutBtn').hide();
+                        
+                        // Disable protected tabs
+                        $('.tab-btn').each(function(index) {
+                            if (index > 0) $(this).prop('disabled', true);
+                        });
+                    }
+                }
+            });
+        }
+        
+        function showLoginModal() {
+            switchModalTab('login');
+            $('#loginModal').show();
+        }
+        
+        function showRegisterModal() {
+            switchModalTab('register');
+            $('#loginModal').show();
+        }
+        
+        function showSessionsModal() {
+            loadActiveSessions();
+            $('#sessionsModal').show();
+        }
+        
+        function closeModal() {
+            $('#loginModal').hide();
+            $('#loginError').hide();
+            $('#registerError').hide();
+            $('#loginUsername, #loginPassword').val('');
+            $('#registerUsername, #registerEmail, #registerPassword, #registerConfirmPassword').val('');
+        }
+        
+        function closeSessionsModal() {
+            $('#sessionsModal').hide();
+        }
+        
+        function closeVerificationModal() {
+            $('#verificationModal').hide();
+            if (verificationTimer) {
+                clearInterval(verificationTimer);
+            }
+        }
+        
+        function switchModalTab(tab) {
+            $('.modal-tab').removeClass('active');
+            $('.modal-form').removeClass('active');
+            
+            if (tab === 'login') {
+                $('.modal-tab:first').addClass('active');
+                $('#login-form').addClass('active');
+            } else {
+                $('.modal-tab:last').addClass('active');
+                $('#register-form').addClass('active');
+            }
+        }
+        
+        function submitLogin() {
+            const username = $('#loginUsername').val();
+            const password = $('#loginPassword').val();
+            
+            if (!username || !password) {
+                showError('login', 'Please fill in all fields');
+                return;
+            }
+            
+            $.ajax({
+                url: '/api/login/',
+                method: 'POST',
+                headers: {
+                    'X-CSRFToken': getCSRFToken()
+                },
+                data: JSON.stringify({
+                    username: username,
+                    password: password
+                }),
+                success: function(response) {
+                    if (response.success) {
+                        closeModal();
+                        checkLoginStatus();
+                    }
+                },
+                error: function(xhr) {
+                    if (xhr.status === 400 && xhr.responseJSON?.error === 'User already has an active session. Please logout from other devices first.') {
+                        if (confirm('You have an active session on another device. Would you like to end it and login here?')) {
+                            forceLogin(username, password);
+                        }
+                    } else {
+                        showError('login', xhr.responseJSON?.error || 'Login failed');
+                    }
+                }
+            });
+        }
+        
+        function forceLogin(username, password) {
+            $.ajax({
+                url: '/api/login/',
+                method: 'POST',
+                headers: {
+                    'X-CSRFToken': getCSRFToken()
+                },
+                data: JSON.stringify({
+                    username: username,
+                    password: password,
+                    force: true
+                }),
+                success: function(response) {
+                    if (response.success) {
+                        closeModal();
+                        checkLoginStatus();
+                    }
+                },
+                error: function(xhr) {
+                    showError('login', xhr.responseJSON?.error || 'Login failed');
+                }
+            });
+        }
+        
+        function submitRegister() {
+            const username = $('#registerUsername').val();
+            const email = $('#registerEmail').val();
+            const password = $('#registerPassword').val();
+            const confirmPassword = $('#registerConfirmPassword').val();
+            
+            if (!username || !password || !confirmPassword) {
+                showError('register', 'Please fill in all required fields');
+                return;
+            }
+            
+            if (password !== confirmPassword) {
+                showError('register', 'Passwords do not match');
+                return;
+            }
+            
+            $.ajax({
+                url: '/api/register/',
+                method: 'POST',
+                headers: {
+                    'X-CSRFToken': getCSRFToken()
+                },
+                data: JSON.stringify({
+                    username: username,
+                    email: email,
+                    password: password
+                }),
+                success: function(response) {
+                    if (response.success) {
+                        closeModal();
+                        checkLoginStatus();
+                    }
+                },
+                error: function(xhr) {
+                    showError('register', xhr.responseJSON?.error || 'Registration failed');
+                }
+            });
+        }
+        
+        function showError(type, message) {
+            $(`#${type}Error`).html(message).show();
+            setTimeout(() => $(`#${type}Error`).fadeOut(), 3000);
+        }
+        
+        function logout() {
+            // Clear all timers
+            Object.keys(timerIntervals).forEach(key => {
+                clearInterval(timerIntervals[key]);
+            });
+            
+            $.ajax({
+                url: '/api/logout/',
+                method: 'POST',
+                headers: {
+                    'X-CSRFToken': getCSRFToken()
+                },
+                success: function() {
+                    isLoggedIn = false;
+                    checkLoginStatus();
+                    showTab('events');
+                }
+            });
+        }
+        
+        function showTab(tabName) {
+            $('.tab-content').removeClass('active');
+            $('#' + tabName + '-tab').addClass('active');
+            
+            $('.tab-btn').removeClass('active');
+            $(`.tab-btn:contains('${getTabTitle(tabName)}')`).addClass('active');
+            
+            // Load data for tab if logged in
+            if (isLoggedIn) {
+                if (tabName === 'my-tickets') loadMyTickets();
+                if (tabName === 'transfers') loadPendingTransfers();
+                if (tabName === 'squads') loadMySquads();
+            }
+        }
+        
+        function getTabTitle(tabName) {
+            const titles = {
+                'events': 'Events',
+                'my-tickets': 'My Tickets',
+                'scanner': 'QR Scanner',
+                'transfers': 'Transfers',
+                'squads': 'Squads'
+            };
+            return titles[tabName];
+        }
+        
+        function loadEvents() {
+            $.ajax({
+                url: '/api/events/',
+                method: 'GET',
+                success: function(response) {
+                    displayEvents(response.events);
+                },
+                error: function() {
+                    $('#events-grid').html('<div class="alert alert-error">Failed to load events</div>');
+                }
+            });
+        }
+        
+        function loadEventsForDropdown() {
+            $.ajax({
+                url: '/api/events/',
+                method: 'GET',
+                success: function(response) {
+                    let options = '<option value="">Select an event</option>';
+                    response.events.forEach(event => {
+                        options += `<option value="${event.id}">${event.name} - $${event.price}</option>`;
+                    });
+                    $('#squadEventId').html(options);
+                }
+            });
+        }
+        
+        function displayEvents(events) {
+            if (events.length === 0) {
+                $('#events-grid').html('<p>No events available</p>');
+                return;
+            }
+            
+            let html = '';
+            events.forEach(event => {
+                html += `
+                    <div class="event-card">
+                        <h3>${event.name}</h3>
+                        <p><strong>Date:</strong> ${event.date}</p>
+                        <p><strong>Venue:</strong> ${event.venue}</p>
+                        <p><strong>Price:</strong> $${event.price}</p>
+                        <p><strong>Available:</strong> ${event.available_tickets}/${event.total_tickets}</p>
+                        <button class="btn" onclick="purchaseTicket(${event.id})" ${!isLoggedIn ? 'disabled' : ''}>
+                            Purchase Ticket
+                        </button>
+                    </div>
+                `;
+            });
+            
+            $('#events-grid').html(html);
+        }
+        
+        function purchaseTicket(eventId) {
+            if (!isLoggedIn) {
+                showLoginModal();
+                return;
+            }
+            
+            $.ajax({
+                url: '/api/purchase-ticket/',
+                method: 'POST',
+                headers: {
+                    'X-CSRFToken': getCSRFToken()
+                },
+                data: JSON.stringify({
+                    event_id: eventId
+                }),
+                success: function(response) {
+                    alert(response.message);
+                    loadEvents();
+                    loadMyTickets();
+                },
+                error: function(xhr) {
+                    if (xhr.status === 401) {
+                        showLoginModal();
+                    } else {
+                        alert('Error: ' + (xhr.responseJSON?.error || 'Unknown error'));
+                    }
+                }
+            });
+        }
+        
+        function loadMyTickets() {
+            if (!isLoggedIn) return;
+            
+            $.ajax({
+                url: '/api/my-tickets/',
+                method: 'GET',
+                success: function(response) {
+                    displayTickets(response.tickets);
+                },
+                error: function() {
+                    $('#tickets-list').html('<div class="alert alert-error">Failed to load tickets</div>');
+                }
+            });
+        }
+        
+        function displayTickets(tickets) {
+            if (tickets.length === 0) {
+                $('#tickets-list').html('<p>No tickets found</p>');
+                return;
+            }
+            
+            let html = '';
+            tickets.forEach(ticket => {
+                let statusClass = 'status-invalid';
+                let statusText = 'No Active QR';
+                
+                if (ticket.has_active_qr) {
+                    statusClass = ticket.qr_valid ? 'status-valid' : 'status-invalid';
+                    statusText = ticket.qr_valid ? 'Valid' : 'Expired';
+                }
+                
+                const expiryTime = ticket.qr_expires_at ? new Date(ticket.qr_expires_at).getTime() : null;
+                const timerId = `timer-${ticket.id}`;
+                
+                html += `
+                    <div class="ticket-item" id="ticket-${ticket.id}">
+                        <h3>${ticket.event_name}</h3>
+                        <p><strong>Date:</strong> ${ticket.event_date}</p>
+                        <p><strong>Status:</strong> ${ticket.status}</p>
+                        <p><strong>Price:</strong> $${ticket.price_paid}</p>
+                        ${ticket.has_active_qr ? `
+                            <div class="qr-container">
+                                <div style="text-align: center; margin-bottom: 10px;">
+                                    <img src="/api/ticket/${ticket.id}/qr-image/" 
+                                         alt="Ticket QR Code" 
+                                         class="qr-image"
+                                         onerror="this.onerror=null; this.src='data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyMDAiIGhlaWdodD0iMjAwIiB2aWV3Qm94PSIwIDAgMjAwIDIwMCI+PHJlY3Qgd2lkdGg9IjIwMCIgaGVpZ2h0PSIyMDAiIGZpbGw9IiNmMGYwZjAiLz48dGV4dCB4PSI1MCIgeT0iMTAwIiBmb250LWZhbWlseT0iQXJpYWwiIGZvbnQtc2l6ZT0iMTYiIGZpbGw9IiM5OTkiPkxvYWRpbmcuLi48L3RleHQ+PC9zdmc+';">
+                                </div>
+                                <div>
+                                    <strong>QR Code:</strong> ${ticket.qr_code}
+                                    <span class="ticket-status ${statusClass}">
+                                        ${statusText}
+                                    </span>
+                                </div>
+                                <div class="qr-expiry">
+                                    Expires in: <span class="countdown-timer" id="${timerId}"></span>
+                                </div>
+                                <button class="btn btn-small" onclick="testScanQR('${ticket.qr_code}', ${ticket.id})" style="margin-top: 10px;">
+                                    Test Scan
+                                </button>
+                            </div>
+                        ` : `
+                            <div class="qr-container">
+                                <em>No active QR code. Generate one to use this ticket.</em>
+                            </div>
+                        `}
+                        <button class="btn btn-secondary" onclick="generateQR(${ticket.id})">
+                            ${ticket.has_active_qr ? 'Regenerate QR' : 'Generate QR'}
+                        </button>
+                    </div>
+                `;
+            });
+            
+            $('#tickets-list').html(html);
+            
+            // Start timers for active QRs
+            tickets.forEach(ticket => {
+                if (ticket.has_active_qr && ticket.qr_expires_at) {
+                    startTimer(ticket.id, ticket.qr_expires_at);
+                }
+            });
+        }
+        
+        function startTimer(ticketId, expiresAt) {
+            const expiryTime = new Date(expiresAt).getTime();
+            const timerId = `timer-${ticketId}`;
+            
+            // Clear existing timer
+            if (timerIntervals[ticketId]) {
+                clearInterval(timerIntervals[ticketId]);
+            }
+            
+            function updateTimer() {
+                const now = new Date().getTime();
+                const distance = expiryTime - now;
+                
+                if (distance < 0) {
+                    document.getElementById(timerId).innerHTML = "EXPIRED";
+                    clearInterval(timerIntervals[ticketId]);
+                    // Reload tickets to update status
+                    setTimeout(() => loadMyTickets(), 1000);
+                } else {
+                    const minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
+                    const seconds = Math.floor((distance % (1000 * 60)) / 1000);
+                    document.getElementById(timerId).innerHTML = `${minutes}m ${seconds}s`;
+                }
+            }
+            
+            updateTimer();
+            timerIntervals[ticketId] = setInterval(updateTimer, 1000);
+        }
+        
+        function generateQR(ticketId) {
+            $.ajax({
+                url: '/api/generate-ticket-qr/',
+                method: 'POST',
+                headers: {
+                    'X-CSRFToken': getCSRFToken()
+                },
+                data: JSON.stringify({
+                    ticket_id: ticketId
+                }),
+                success: function(response) {
+                    alert(`QR Code generated! Valid until ${new Date(response.expires_at).toLocaleTimeString()}`);
+                    loadMyTickets();
+                },
+                error: function(xhr) {
+                    alert('Error: ' + (xhr.responseJSON?.error || 'Unknown error'));
+                }
+            });
+        }
+        
+        function testScanQR(qrCode, ticketId) {
+            // Simulate scanning a QR code
+            $('#scanQRInput').val(qrCode);
+            showTab('scanner');
+            
+            // Auto scan after a short delay
+            setTimeout(() => {
+                scanQRCode();
+            }, 500);
+        }
+        
+        function scanQRCode() {
+            const qrCode = $('#scanQRInput').val().trim();
+            
+            if (!qrCode) {
+                alert('Please enter a QR code');
+                return;
+            }
+            
+            $.ajax({
+                url: '/api/scan-ticket-qr/',
+                method: 'POST',
+                headers: {
+                    'X-CSRFToken': getCSRFToken()
+                },
+                data: JSON.stringify({
+                    qr_code: qrCode
+                }),
+                success: function(response) {
+                    // Show verification modal with challenge
+                    startVerification(response);
+                },
+                error: function(xhr) {
+                    displayScanResult(xhr.responseJSON, false);
+                }
+            });
+        }
+        
+        function startVerification(ticketData) {
+            // Generate random challenge numbers
+            const numbers = [];
+            while (numbers.length < 3) {
+                const num = Math.floor(Math.random() * 10);
+                if (!numbers.includes(num)) {
+                    numbers.push(num);
+                }
+            }
+            const correctNumber = numbers[Math.floor(Math.random() * numbers.length)];
+            
+            currentVerification = {
+                qrCode: ticketData.qr_code,
+                challengeNumbers: numbers,
+                correctNumber: correctNumber,
+                expiresAt: new Date(Date.now() + 120000), // 2 minutes from now
+                selectedNumber: null,
+                ticketId: ticketData.ticket_id
+            };
+            
+            // Display verification modal
+            displayVerificationModal(ticketData);
+        }
+        
+        function displayVerificationModal(ticketData) {
+            const numbersHtml = currentVerification.challengeNumbers.map(num => 
+                `<button class="number-btn" onclick="selectVerificationNumber(${num})">${num}</button>`
+            ).join('');
+            
+            $('#verificationNumbers').html(numbersHtml);
+            $('#verificationTicketInfo').html(`
+                <p><strong>Event:</strong> ${ticketData.event_name}</p>
+                <p><strong>Date:</strong> ${new Date(ticketData.event_date).toLocaleString()}</p>
+                <p><strong>Owner:</strong> ${ticketData.owner}</p>
+            `);
+            
+            $('#verificationModal').show();
+            
+            // Start timer
+            startVerificationTimer();
+        }
+        
+        function selectVerificationNumber(number) {
+            currentVerification.selectedNumber = number;
+            
+            // Highlight selected button
+            $('.number-btn').removeClass('selected');
+            $(`.number-btn:contains('${number}')`).addClass('selected');
+            
+            // Enable verify button
+            $('#verifySubmitBtn').prop('disabled', false);
+        }
+        
+        function startVerificationTimer() {
+            if (verificationTimer) {
+                clearInterval(verificationTimer);
+            }
+            
+            verificationTimer = setInterval(updateVerificationTimer, 1000);
+        }
+        
+        function updateVerificationTimer() {
+            const now = new Date().getTime();
+            const distance = currentVerification.expiresAt - now;
+            
+            const timerElement = document.getElementById('verificationTime');
+            const timerContainer = document.getElementById('verificationTimer');
+            
+            if (distance < 0) {
+                timerElement.innerHTML = "EXPIRED";
+                timerContainer.classList.add('warning');
+                
+                // Disable inputs
+                $('.number-btn').prop('disabled', true);
+                $('#verifySubmitBtn').prop('disabled', true);
+                
+                $('#verificationResult')
+                    .removeClass('alert-success')
+                    .addClass('alert-error')
+                    .html('❌ Verification challenge expired. Please scan again.')
+                    .show();
+                    
+                clearInterval(verificationTimer);
+            } else {
+                const minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
+                const seconds = Math.floor((distance % (1000 * 60)) / 1000);
+                
+                timerElement.innerHTML = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+                
+                if (distance < 30000) { // Less than 30 seconds
+                    timerContainer.classList.add('warning');
+                }
+            }
+        }
+        
+        function submitVerification() {
+            if (!currentVerification.selectedNumber) {
+                alert('Please select a number');
+                return;
+            }
+            
+            $('#verifySubmitBtn').prop('disabled', true);
+            
+            // Check if correct
+            const isCorrect = currentVerification.selectedNumber === currentVerification.correctNumber;
+            
+            if (isCorrect) {
+                // Show success
+                $('#verificationResult')
+                    .removeClass('alert-error')
+                    .addClass('alert-success')
+                    .html(`
+                        <svg class="checkmark" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 52 52">
+                            <circle class="checkmark__circle" cx="26" cy="26" r="25" fill="none"/>
+                            <path class="checkmark__check" fill="none" d="M14.1 27.2l7.1 7.2 16.7-16.8"/>
+                        </svg>
+                        <p style="margin-top: 10px;">✅ Verification successful! Ticket is valid.</p>
+                    `)
+                    .show();
+                    
+                // Close modal after 3 seconds
+                setTimeout(() => {
+                    closeVerificationModal();
+                    displayScanResult({
+                        event_name: $('#verificationTicketInfo p:first').text().replace('Event:', '').trim(),
+                        event_date: new Date().toISOString(),
+                        owner: currentUsername,
+                        session_user: currentUsername,
+                        expires_at: currentVerification.expiresAt,
+                        sequence: 1
+                    }, true);
+                }, 3000);
+            } else {
+                // Show error
+                $('#verificationResult')
+                    .removeClass('alert-success')
+                    .addClass('alert-error')
+                    .html('❌ Incorrect number selected. Please try again.')
+                    .show();
+                    
+                $('#verifySubmitBtn').prop('disabled', false);
+            }
+        }
+        
+        function displayScanResult(result, success) {
+            let html = '';
+            
+            if (success) {
+                html = `
+                    <div class="scan-result scan-success">
+                        <h3>✅ Valid Ticket!</h3>
+                        <p><strong>Event:</strong> ${result.event_name}</p>
+                        <p><strong>Date:</strong> ${new Date(result.event_date).toLocaleString()}</p>
+                        <p><strong>Owner:</strong> ${result.owner}</p>
+                        <p><strong>Session User:</strong> ${result.session_user || currentUsername}</p>
+                        <p><strong>Expires:</strong> ${new Date(result.expires_at).toLocaleString()}</p>
+                        <p><strong>Sequence:</strong> ${result.sequence || 1}</p>
+                    </div>
+                `;
+            } else {
+                html = `
+                    <div class="scan-result scan-error">
+                        <h3>❌ Invalid QR Code</h3>
+                        <p>Error: ${result?.error || 'Unknown error'}</p>
+                    </div>
+                `;
+            }
+            
+            $('#scanResult').html(html).show();
+        }
+        
+        function transferTicket() {
+            if (!isLoggedIn) {
+                showLoginModal();
+                return;
+            }
+            
+            const ticketId = $('#transferTicketId').val();
+            const username = $('#transferUsername').val();
+            
+            $.ajax({
+                url: '/api/transfer-ticket/',
+                method: 'POST',
+                headers: {
+                    'X-CSRFToken': getCSRFToken()
+                },
+                data: JSON.stringify({
+                    ticket_id: ticketId,
+                    to_username: username
+                }),
+                success: function(response) {
+                    $('#transferResult')
+                        .removeClass('alert-error')
+                        .addClass('alert-success')
+                        .html(`✅ ${response.message} (Fee: $${response.fee})`)
+                        .show();
+                    $('#transferForm')[0].reset();
+                    
+                    setTimeout(() => $('#transferResult').hide(), 5000);
+                    loadPendingTransfers();
+                },
+                error: function(xhr) {
+                    $('#transferResult')
+                        .removeClass('alert-success')
+                        .addClass('alert-error')
+                        .html(`❌ Error: ${xhr.responseJSON?.error || 'Unknown error'}`)
+                        .show();
+                }
+            });
+        }
+        
+        function loadPendingTransfers() {
+            if (!isLoggedIn) return;
+            
+            $.ajax({
+                url: '/api/pending-transfers/',
+                method: 'GET',
+                success: function(response) {
+                    displayPendingTransfers(response.transfers);
+                }
+            });
+        }
+        
+        function displayPendingTransfers(transfers) {
+            if (transfers.length === 0) {
+                $('#pending-transfers').html('<p>No pending transfers</p>');
+                return;
+            }
+            
+            let html = '';
+            transfers.forEach(transfer => {
+                html += `
+                    <div class="transfer-item">
+                        <p><strong>Event:</strong> ${transfer.event_name}</p>
+                        <p><strong>From:</strong> ${transfer.from_user}</p>
+                        <p><strong>Fee:</strong> $${transfer.transfer_fee}</p>
+                        <p><strong>Expires:</strong> ${transfer.expires_at}</p>
+                        <button class="btn btn-secondary" onclick="acceptTransfer(${transfer.id})">
+                            Accept Transfer
+                        </button>
+                    </div>
+                `;
+            });
+            
+            $('#pending-transfers').html(html);
+        }
+        
+        function acceptTransfer(transferId) {
+            $.ajax({
+                url: '/api/accept-transfer/',
+                method: 'POST',
+                headers: {
+                    'X-CSRFToken': getCSRFToken()
+                },
+                data: JSON.stringify({
+                    transfer_id: transferId
+                }),
+                success: function(response) {
+                    alert(response.message);
+                    loadPendingTransfers();
+                    loadMyTickets();
+                },
+                error: function(xhr) {
+                    alert('Error: ' + (xhr.responseJSON?.error || 'Unknown error'));
+                }
+            });
+        }
+        
+        function createSquad() {
+            if (!isLoggedIn) {
+                showLoginModal();
+                return;
+            }
+            
+            const squadName = $('#squadName').val();
+            const eventId = $('#squadEventId').val();
+            const membersStr = $('#squadMembers').val();
+            
+            if (!squadName || !eventId) {
+                alert('Please fill in all required fields');
+                return;
+            }
+            
+            const members = membersStr.split(',').map(m => m.trim()).filter(m => m);
+            
+            $.ajax({
+                url: '/api/create-squad/',
+                method: 'POST',
+                headers: {
+                    'X-CSRFToken': getCSRFToken()
+                },
+                data: JSON.stringify({
+                    squad_name: squadName,
+                    event_id: eventId,
+                    members: members
+                }),
+                success: function(response) {
+                    $('#squadResult')
+                        .removeClass('alert-error')
+                        .addClass('alert-success')
+                        .html(`✅ ${response.message}`)
+                        .show();
+                    $('#squadForm')[0].reset();
+                    
+                    setTimeout(() => $('#squadResult').hide(), 5000);
+                    loadMySquads();
+                },
+                error: function(xhr) {
+                    $('#squadResult')
+                        .removeClass('alert-success')
+                        .addClass('alert-error')
+                        .html(`❌ Error: ${xhr.responseJSON?.error || 'Unknown error'}`)
+                        .show();
+                }
+            });
+        }
+        
+        function loadMySquads() {
+            if (!isLoggedIn) return;
+            
+            $.ajax({
+                url: '/api/my-squads/',
+                method: 'GET',
+                success: function(response) {
+                    displayMySquads(response.squads);
+                }
+            });
+        }
+        
+        function displayMySquads(squads) {
+            if (squads.length === 0) {
+                $('#squads-list').html('<p>No squads found</p>');
+                return;
+            }
+            
+            let html = '';
+            squads.forEach(squad => {
+                html += `
+                    <div class="squad-item" onclick="viewSquad(${squad.id})">
+                        <h3>${squad.name}</h3>
+                        <p><strong>Event:</strong> ${squad.event_name}</p>
+                        <p><strong>Date:</strong> ${squad.event_date}</p>
+                        <p><strong>Members:</strong> ${squad.member_count}</p>
+                    </div>
+                `;
+            });
+            
+            $('#squads-list').html(html);
+        }
+        
+        function viewSquad(squadId) {
+            alert('Squad detail view - ID: ' + squadId);
+        }
+        
+        function loadActiveSessions() {
+            $.ajax({
+                url: '/api/active-sessions/',
+                method: 'GET',
+                success: function(response) {
+                    displayActiveSessions(response);
+                }
+            });
+        }
+        
+        function displayActiveSessions(data) {
+            if (data.sessions.length === 0) {
+                $('#sessionsList').html('<p>No active sessions</p>');
+                return;
+            }
+            
+            let html = `<p>Total active sessions: ${data.total_active}</p>`;
+            data.sessions.forEach(session => {
+                const isCurrent = session.is_current ? ' (Current Session)' : '';
+                const sessionClass = session.is_current ? 'session-item session-current' : 'session-item';
+                
+                html += `
+                    <div class="${sessionClass}">
+                        <p><strong>Session ID:</strong> ${session.id} ${isCurrent}</p>
+                        <p><strong>IP Address:</strong> ${session.ip_address}</p>
+                        <p><strong>Created:</strong> ${new Date(session.created_at).toLocaleString()}</p>
+                        <p><strong>Last Activity:</strong> ${new Date(session.last_activity).toLocaleString()}</p>
+                    </div>
+                `;
+            });
+            
+            $('#sessionsList').html(html);
+        }
+        
+        function endOtherSessions() {
+            $.ajax({
+                url: '/api/end-other-sessions/',
+                method: 'POST',
+                headers: {
+                    'X-CSRFToken': getCSRFToken()
+                },
+                success: function(response) {
+                    alert(response.message);
+                    loadActiveSessions();
+                    loadMyTickets();
+                },
+                error: function(xhr) {
+                    alert('Error: ' + (xhr.responseJSON?.error || 'Unknown error'));
+                }
+            });
+        }
+        
+        function getCSRFToken() {
+            const name = 'csrftoken';
+            let cookieValue = null;
+            if (document.cookie && document.cookie !== '') {
+                const cookies = document.cookie.split(';');
+                for (let i = 0; i < cookies.length; i++) {
+                    const cookie = cookies[i].trim();
+                    if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                        cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                        break;
+                    }
+                }
+            }
+            return cookieValue;
+        }
+        
+        // Close modal when clicking outside
+        $(window).click(function(event) {
+            if ($(event.target).hasClass('modal')) {
+                closeModal();
+                closeSessionsModal();
+                closeVerificationModal();
+            }
+        });
+    </script>
+</body>
+</html>

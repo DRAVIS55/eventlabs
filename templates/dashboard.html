@@ -1,0 +1,1393 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Event Organizer Dashboard | TicketMaster Pro</title>
+    <!-- Font Awesome for minimal icons (only essential) -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Roboto, system-ui, sans-serif;
+            background: #f2f2f2;
+            color: #1e1e1e;
+        }
+
+        /* main container */
+        .dashboard-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        /* ----- plain cards, white background, red only for header/accent ----- */
+        .header {
+            background: white;
+            padding: 20px 24px;
+            margin-bottom: 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+        }
+
+        .logo h1 {
+            font-size: 1.6rem;
+            font-weight: 600;
+            color: #b30000;  /* red main theme */
+        }
+
+        .logo span {
+            font-size: 0.8rem;
+            color: #666;
+            display: block;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .user-name {
+            font-weight: 500;
+            color: #333;
+            background: #f0f0f0;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+        }
+
+        .logout-btn {
+            background: #b30000;
+            color: white;
+            border: none;
+            padding: 6px 16px;
+            border-radius: 20px;
+            font-weight: 500;
+            cursor: pointer;
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .logout-btn:hover {
+            background: #8f0000;
+        }
+
+        /* stats cards - plain white, no left border, minimal */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 20px 16px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .stat-icon {
+            width: 46px;
+            height: 46px;
+            background: #ffeeee;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.4rem;
+            color: #b30000;
+        }
+
+        .stat-details h3 {
+            font-size: 0.85rem;
+            font-weight: 500;
+            color: #666;
+            margin-bottom: 2px;
+        }
+
+        .stat-number {
+            font-size: 1.8rem;
+            font-weight: 600;
+            color: #1e1e1e;
+            line-height: 1.2;
+        }
+
+        /* tabs container - plain */
+        .tabs-container {
+            background: white;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+        }
+
+        .tabs {
+            display: flex;
+            background: #b30000;   /* solid red */
+            padding: 0 8px;
+            gap: 2px;
+            overflow-x: auto;
+        }
+
+        .tab-btn {
+            padding: 12px 18px;
+            background: transparent;
+            border: none;
+            color: rgba(255,255,255,0.9);
+            font-weight: 500;
+            font-size: 0.9rem;
+            cursor: pointer;
+            white-space: nowrap;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .tab-btn i {
+            font-size: 0.9rem;
+        }
+
+        .tab-btn:hover {
+            background: rgba(255,255,255,0.1);
+            color: white;
+        }
+
+        .tab-btn.active {
+            background: white;
+            color: #b30000;
+        }
+
+        .tab-content {
+            padding: 24px 20px;
+            background: #fafafa;
+        }
+
+        .tab-pane { display: none; }
+        .tab-pane.active { display: block; }
+
+        /* action bar */
+        .action-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 16px;
+            margin-bottom: 20px;
+        }
+
+        .btn-primary {
+            background: #b30000;
+            color: white;
+            border: none;
+            padding: 10px 22px;
+            font-weight: 500;
+            font-size: 0.9rem;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            border-radius: 0px;  /* sharp edges – plain */
+        }
+
+        .btn-primary:hover {
+            background: #8f0000;
+        }
+
+        .btn-danger {
+            background: #b30000;
+        }
+
+        .search-box {
+            display: flex;
+            align-items: center;
+            background: white;
+            padding: 5px 12px;
+            border: 1px solid #ddd;
+        }
+
+        .search-box i {
+            color: #b30000;
+            margin-right: 8px;
+            font-size: 0.9rem;
+        }
+
+        .search-box input {
+            border: none;
+            background: transparent;
+            padding: 6px 0;
+            outline: none;
+            width: 220px;
+            font-size: 0.9rem;
+        }
+
+        /* tables - plain */
+        .table-responsive {
+            overflow-x: auto;
+            background: white;
+            border: 1px solid #eaeaea;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 700px;
+        }
+
+        th {
+            background: #f5f5f5;
+            padding: 12px 14px;
+            text-align: left;
+            font-weight: 500;
+            color: #444;
+            border-bottom: 1px solid #ddd;
+        }
+
+        td {
+            padding: 12px 14px;
+            border-bottom: 1px solid #f0f0f0;
+            color: #333;
+        }
+
+        tr:hover td {
+            background: #fff2f2;
+        }
+
+        /* badges minimal */
+        .badge {
+            padding: 4px 10px;
+            font-size: 0.75rem;
+            font-weight: 500;
+            background: #f0f0f0;
+            color: #333;
+        }
+
+        .badge-success {
+            background: #e6f7e6;
+            color: #1e7e34;
+        }
+
+        .badge-warning {
+            background: #fff1d6;
+            color: #aa5f00;
+        }
+
+        .badge-danger {
+            background: #ffe6e6;
+            color: #b30000;
+        }
+
+        .action-btns {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+
+        .btn-icon {
+            border: none;
+            background: #f2f2f2;
+            padding: 5px 10px;
+            font-size: 0.75rem;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            color: #333;
+        }
+
+        .btn-icon.view { background: #eaeaff; color: #2d2d9c; }
+        .btn-icon.edit { background: #ffe6cc; color: #a45f03; }
+        .btn-icon.delete { background: #ffd9d9; color: #b30000; }
+        .btn-icon.verify { background: #dff0df; color: #1f7a1f; }
+
+        .btn-icon:hover {
+            opacity: 0.8;
+        }
+
+        /* modals plain */
+        .modal {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.3);
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            width: 90%;
+            max-width: 520px;
+            border: 1px solid #ccc;
+        }
+
+        .modal-header {
+            background: #b30000;
+            color: white;
+            padding: 16px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-header h2 {
+            font-size: 1.3rem;
+            font-weight: 500;
+        }
+
+        .close-modal {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 28px;
+            cursor: pointer;
+        }
+
+        .modal-body {
+            padding: 22px;
+        }
+
+        .modal-footer {
+            padding: 16px 22px;
+            border-top: 1px solid #eee;
+            display: flex;
+            justify-content: flex-end;
+            gap: 12px;
+        }
+
+        .form-group {
+            margin-bottom: 16px;
+        }
+
+        .form-group label {
+            font-weight: 500;
+            color: #444;
+            margin-bottom: 4px;
+            display: block;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid #ccc;
+            font-size: 0.95rem;
+        }
+
+        .form-control:focus {
+            border-color: #b30000;
+            outline: none;
+        }
+
+        /* scanner container */
+        .scanner-container {
+            background: white;
+            padding: 16px;
+            border: 1px solid #eee;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        #qr-reader {
+            width: 100%;
+            max-width: 400px;
+            margin: 0 auto;
+            border: 1px solid #ddd;
+        }
+
+        .ticket-details {
+            background: white;
+            padding: 20px;
+            border: 1px solid #eee;
+            margin-top: 16px;
+        }
+
+        .ticket-info {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+            margin: 16px 0;
+        }
+
+        .info-item {
+            background: #f9f9f9;
+            padding: 12px;
+        }
+
+        .info-item .label {
+            font-size: 0.7rem;
+            color: #777;
+            text-transform: uppercase;
+        }
+
+        .info-item .value {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: #111;
+        }
+
+        /* spinner minimal */
+        .spinner {
+            display: none;
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: white;
+            padding: 12px 18px;
+            border: 1px solid #ddd;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+            z-index: 1100;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .spinner.active {
+            display: flex;
+        }
+
+        .spinner i {
+            color: #b30000;
+            font-size: 1.2rem;
+            animation: spin 0.8s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .alert {
+            padding: 12px 16px;
+            margin-bottom: 16px;
+            background: white;
+            border-left: 4px solid #b30000;
+            border: 1px solid #eee;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .alert-success { border-left-color: #28a745; }
+        .alert-danger { border-left-color: #b30000; }
+        .alert-warning { border-left-color: #ffae42; }
+
+        .close-alert {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: #666;
+        }
+
+        @media (max-width: 700px) {
+            .header {
+                flex-direction: column;
+                align-items: start;
+                gap: 12px;
+            }
+            .tabs {
+                flex-wrap: wrap;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="dashboard-container">
+
+    <!-- header plain white, red text -->
+    <div class="header">
+        <div class="logo">
+            <h1>TicketMaster Pro</h1>
+            <span>event organizer dashboard</span>
+        </div>
+        <div class="user-info">
+            <span class="user-name" id="userNameDisplay">organizer</span>
+            <button class="logout-btn" onclick="logout()">Logout</button>
+        </div>
+    </div>
+
+    <!-- stats cards plain -->
+    <div class="stats-grid">
+        <div class="stat-card"><div class="stat-icon"><i class="fas fa-calendar"></i></div><div class="stat-details"><h3>Total events</h3><div class="stat-number" id="totalEvents">0</div></div></div>
+        <div class="stat-card"><div class="stat-icon"><i class="fas fa-ticket"></i></div><div class="stat-details"><h3>Tickets sold</h3><div class="stat-number" id="ticketsSold">0</div></div></div>
+        <div class="stat-card"><div class="stat-icon"><i class="fas fa-dollar-sign"></i></div><div class="stat-details"><h3>Revenue</h3><div class="stat-number" id="totalRevenue">$0</div></div></div>
+        <div class="stat-card"><div class="stat-icon"><i class="fas fa-users"></i></div><div class="stat-details"><h3>Customers</h3><div class="stat-number" id="activeCustomers">0</div></div></div>
+    </div>
+
+    <!-- tabs with minimal red -->
+    <div class="tabs-container">
+        <div class="tabs">
+            <button class="tab-btn active" onclick="switchTab('events', event)"><i class="fas fa-calendar"></i> Events</button>
+            <button class="tab-btn" onclick="switchTab('verify', event)"><i class="fas fa-qrcode"></i> Verify</button>
+            <button class="tab-btn" onclick="switchTab('upload', event)"><i class="fas fa-upload"></i> Upload</button>
+            <button class="tab-btn" onclick="switchTab('manage', event)"><i class="fas fa-tasks"></i> Manage</button>
+            <button class="tab-btn" onclick="switchTab('transfers', event)"><i class="fas fa-exchange-alt"></i> Transfers</button>
+            <button class="tab-btn" onclick="switchTab('squads', event)"><i class="fas fa-users"></i> Squads</button>
+            <button class="tab-btn" onclick="switchTab('reports', event)"><i class="fas fa-chart-bar"></i> Reports</button>
+        </div>
+
+        <div class="tab-content">
+            <!-- EVENTS TAB -->
+            <div class="tab-pane active" id="events-tab">
+                <div class="action-bar">
+                    <button class="btn-primary" onclick="showAddEventModal()">+ Add event</button>
+                    <div class="search-box"><i class="fas fa-search"></i><input type="text" placeholder="Search events..." id="eventSearch"></div>
+                </div>
+                <div class="table-responsive">
+                    <table><thead><tr><th>Name</th><th>Date</th><th>Venue</th><th>Avail</th><th>Total</th><th>Price</th><th>Actions</th></tr></thead>
+                    <tbody id="eventsTableBody"><tr><td colspan="7">Loading events ...</td></tr></tbody>
+                    </table>
+                </div>
+            </div>
+            <!-- VERIFY TAB -->
+            <div class="tab-pane" id="verify-tab">
+                <div class="action-bar"><h2>Ticket verification</h2><div class="search-box"><i class="fas fa-search"></i><input type="text" placeholder="Enter ticket ID" id="qrSearch" onchange="manualVerifyTicket(this.value)"></div></div>
+                <div class="scanner-container"><div id="qr-reader"></div><p style="margin-top:8px">Position QR code in front of camera</p></div>
+                <div id="verificationResult" class="ticket-details" style="display:none;"><h3>Ticket result</h3><div class="ticket-info" id="ticketInfo"></div><div style="margin-top:20px; text-align:center"><button class="btn-primary" onclick="markTicketAsUsed()">Mark used</button></div></div>
+            </div>
+            <!-- UPLOAD TAB -->
+            <div class="tab-pane" id="upload-tab">
+                <div class="action-bar"><h2>Bulk upload events</h2></div>
+                <div class="ticket-details">
+                    <div class="form-group"><label>CSV / Excel file</label><input type="file" class="form-control" id="eventFile" accept=".csv,.xlsx"></div>
+                    <div class="form-group"><label>Format</label><p class="badge badge-info">name,description,date,venue,total_tickets,price</p></div>
+                    <button class="btn-primary" onclick="uploadEvents()">Upload events</button>
+                </div>
+                <div style="margin-top:25px"><h3>Preview</h3><div class="table-responsive"><table><thead><tr><th>Name</th><th>Date</th><th>Venue</th><th>Tickets</th><th>Price</th></tr></thead><tbody id="uploadPreview"></tbody></table></div></div>
+            </div>
+            <!-- MANAGE TAB -->
+            <div class="tab-pane" id="manage-tab">
+                <div class="action-bar"><h2>Manage events</h2><div class="search-box"><i class="fas fa-search"></i><input type="text" id="manageSearch" placeholder="Filter..."></div></div>
+                <div class="table-responsive"><table><thead><tr><th>Event</th><th>Date</th><th>Sold/Total</th><th>Revenue</th><th>Status</th><th>Actions</th></tr></thead><tbody id="manageEventsTable"></tbody></table></div>
+            </div>
+            <!-- TRANSFERS TAB -->
+            <div class="tab-pane" id="transfers-tab">
+                <div class="action-bar"><h2>Pending transfers</h2></div>
+                <div class="table-responsive"><table><thead><tr><th>Ticket ID</th><th>Event</th><th>From</th><th>To</th><th>Fee</th><th>Expires</th><th>Status</th><th>Actions</th></tr></thead><tbody id="transfersTable"></tbody></table></div>
+            </div>
+            <!-- SQUADS TAB -->
+            <div class="tab-pane" id="squads-tab">
+                <div class="action-bar"><h2>Squads</h2><button class="btn-primary" onclick="showCreateSquadModal()">+ Create squad</button></div>
+                <div class="table-responsive"><table><thead><tr><th>Name</th><th>Event</th><th>Members</th><th>Tickets</th><th>Created</th><th>Actions</th></tr></thead><tbody id="squadsTable"></tbody></table></div>
+            </div>
+            <!-- REPORTS TAB -->
+            <div class="tab-pane" id="reports-tab">
+                <div class="action-bar"><h2>Reports</h2>
+                    <select id="reportPeriod" onchange="loadReports()">
+                        <option value="week">This Week</option>
+                        <option value="month" selected>This Month</option>
+                        <option value="year">This Year</option>
+                    </select>
+                    <button class="btn-primary" onclick="generateReport()">Download report</button>
+                </div>
+                <div class="stats-grid" style="margin-bottom:20px">
+                    <div class="stat-card"><div class="stat-icon"><i class="fas fa-chart-line"></i></div><div class="stat-details"><h3>Monthly</h3><div class="stat-number" id="monthlyRevenue">$0</div></div></div>
+                    <div class="stat-card"><div class="stat-icon"><i class="fas fa-tag"></i></div><div class="stat-details"><h3>Avg price</h3><div class="stat-number" id="avgTicketPrice">$0</div></div></div>
+                    <div class="stat-card"><div class="stat-icon"><i class="fas fa-percent"></i></div><div class="stat-details"><h3>Sell through</h3><div class="stat-number" id="sellThroughRate">0%</div></div></div>
+                </div>
+                <canvas id="revenueChart" style="height:260px; width:100%; background:white; border:1px solid #eee; padding:8px;"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <!-- modals -->
+    <div class="modal" id="eventModal"><div class="modal-content"><div class="modal-header"><h2 id="modalTitle">Add event</h2><button class="close-modal" onclick="closeModal('eventModal')">&times;</button></div><div class="modal-body"><form id="eventForm"><input type="hidden" id="eventId"><div class="form-group"><label>Event name</label><input type="text" class="form-control" id="eventName" required></div><div class="form-group"><label>Description</label><textarea class="form-control" id="eventDescription" rows="2" required></textarea></div><div class="form-group"><label>Date & time</label><input type="datetime-local" class="form-control" id="eventDate" required></div><div class="form-group"><label>Venue</label><input type="text" class="form-control" id="eventVenue" required></div><div class="form-group"><label>Total tickets</label><input type="number" class="form-control" id="eventTotalTickets" min="1" required></div><div class="form-group"><label>Price ($)</label><input type="number" step="0.01" class="form-control" id="eventPrice" required></div></form></div><div class="modal-footer"><button class="btn-primary" onclick="saveEvent()">Save</button><button class="btn-danger" onclick="closeModal('eventModal')">Cancel</button></div></div></div>
+
+    <div class="modal" id="squadModal"><div class="modal-content"><div class="modal-header"><h2>Create squad</h2><button class="close-modal" onclick="closeModal('squadModal')">&times;</button></div><div class="modal-body"><div class="form-group"><label>Squad name</label><input type="text" class="form-control" id="squadName" required></div><div class="form-group"><label>Event</label><select class="form-control" id="squadEvent" required><option value="">Select event</option></select></div><div class="form-group"><label>Members (usernames, comma separated)</label><input type="text" class="form-control" id="squadMembers" placeholder="john, jane, bob"></div></div><div class="modal-footer"><button class="btn-primary" onclick="createSquad()">Create</button><button class="btn-danger" onclick="closeModal('squadModal')">Cancel</button></div></div></div>
+
+    <div class="modal" id="confirmModal"><div class="modal-content"><div class="modal-header"><h2>Confirm</h2><button class="close-modal" onclick="closeModal('confirmModal')">&times;</button></div><div class="modal-body"><p id="confirmMessage"></p></div><div class="modal-footer"><button class="btn-primary" id="confirmBtn">Confirm</button><button class="btn-danger" onclick="closeModal('confirmModal')">Cancel</button></div></div></div>
+
+    <div class="spinner" id="loadingSpinner"><i class="fas fa-circle-notch"></i><span>loading...</span></div>
+</div>
+
+<!-- libraries -->
+<script src="https://unpkg.com/html5-qrcode/minified/html5-qrcode.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    (function() {
+        // Global variables
+        let events = [];
+        let qrScanner = null;
+        let revenueChart = null;
+        let currentUser = null;
+        let currentAction = null;
+        let currentItemId = null;
+        let currentTicketForMark = null;
+
+        document.addEventListener('DOMContentLoaded', function() {
+            checkAuth();
+            loadDashboardStats();
+            loadEvents();
+            loadTransfers();
+            loadSquads();
+            initScanner();
+            setupListeners();
+        });
+
+        // ==================== AUTHENTICATION ====================
+        function checkAuth() {
+            fetch('/api/get-current-user/')
+                .then(response => response.json())
+                .then(data => {
+                    if (data.is_authenticated) {
+                        currentUser = data;
+                        document.getElementById('userNameDisplay').textContent = data.username;
+                    } else {
+                        window.location.href = '/login/';
+                    }
+                })
+                .catch(error => {
+                    console.error('Auth check failed:', error);
+                    showAlert('danger', 'Authentication failed. Please login again.');
+                });
+        }
+
+        // ==================== TAB SWITCHING ====================
+        window.switchTab = function(tabName, e) {
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            e.currentTarget.classList.add('active');
+            document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+            document.getElementById(tabName + '-tab').classList.add('active');
+            
+            // Load tab-specific data
+            if (tabName === 'transfers') loadTransfers();
+            if (tabName === 'squads') loadSquads();
+            if (tabName === 'reports') loadReports();
+            if (tabName === 'manage') loadManageEvents();
+        };
+
+        // ==================== DASHBOARD STATS ====================
+        function loadDashboardStats() {
+            fetch('/api/dashboard-stats/')
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        document.getElementById('totalEvents').innerText = data.stats.total_events;
+                        document.getElementById('ticketsSold').innerText = data.stats.total_tickets_sold;
+                        document.getElementById('totalRevenue').innerText = '$' + data.stats.total_revenue.toFixed(2);
+                        document.getElementById('activeCustomers').innerText = data.stats.active_customers;
+                    }
+                })
+                .catch(error => {
+                    console.error('Failed to load dashboard stats:', error);
+                });
+        }
+
+        // ==================== EVENT MANAGEMENT ====================
+        function loadEvents() {
+            showLoading();
+            fetch('/api/events/')
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        events = data.events;
+                        displayEvents(events);
+                    } else {
+                        showAlert('danger', data.error || 'Failed to load events');
+                    }
+                })
+                .catch(error => {
+                    console.error('Failed to load events:', error);
+                    showAlert('danger', 'Failed to load events');
+                })
+                .finally(() => {
+                    hideLoading();
+                });
+        }
+
+        function displayEvents(evs) {
+            let tbody = document.getElementById('eventsTableBody');
+            if (!evs || evs.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="7">No events found</td></tr>';
+                return;
+            }
+            
+            tbody.innerHTML = evs.map(e => `<tr>
+                <td><strong>${escapeHtml(e.name)}</strong></td>
+                <td>${formatDateTime(e.date)}</td>
+                <td>${escapeHtml(e.venue)}</td>
+                <td><span class="badge ${e.available_tickets > 0 ? 'badge-success' : 'badge-danger'}">${e.available_tickets}</span></td>
+                <td>${e.total_tickets}</td>
+                <td>$${parseFloat(e.price).toFixed(2)}</td>
+                <td><div class="action-btns">
+                    <button class="btn-icon view" onclick="viewEvent(${e.id})">view</button>
+                    <button class="btn-icon edit" onclick="editEvent(${e.id})">edit</button>
+                    <button class="btn-icon delete" onclick="confirmDeleteEvent(${e.id})">del</button>
+                    <button class="btn-icon cancel" onclick="confirmCancelEvent(${e.id})">cancel</button>
+                </div></td></tr>`).join('');
+        }
+
+        window.viewEvent = function(id) {
+            let e = events.find(x => x.id === id);
+            if (e) {
+                showAlert('info', 
+                    `<strong>${escapeHtml(e.name)}</strong><br>
+                    ${escapeHtml(e.description || '')}<br>
+                    Venue: ${escapeHtml(e.venue)}<br>
+                    Available: ${e.available_tickets}/${e.total_tickets}<br>
+                    Revenue: $${parseFloat(e.revenue || 0).toFixed(2)}`
+                );
+            }
+        };
+
+        window.editEvent = function(id) {
+            let e = events.find(x => x.id === id);
+            if (!e) return;
+            
+            document.getElementById('modalTitle').innerText = 'Edit event';
+            document.getElementById('eventId').value = e.id;
+            document.getElementById('eventName').value = e.name;
+            document.getElementById('eventDescription').value = e.description || '';
+            document.getElementById('eventDate').value = formatDateTimeForInput(e.date);
+            document.getElementById('eventVenue').value = e.venue;
+            document.getElementById('eventTotalTickets').value = e.total_tickets;
+            document.getElementById('eventPrice').value = e.price;
+            openModal('eventModal');
+        };
+
+        window.showAddEventModal = function() {
+            document.getElementById('eventForm').reset();
+            document.getElementById('eventId').value = '';
+            document.getElementById('modalTitle').innerText = 'Add event';
+            openModal('eventModal');
+        };
+
+        window.saveEvent = function() {
+            let id = document.getElementById('eventId').value;
+            let eventData = {
+                name: document.getElementById('eventName').value,
+                description: document.getElementById('eventDescription').value,
+                date: document.getElementById('eventDate').value,
+                venue: document.getElementById('eventVenue').value,
+                total_tickets: parseInt(document.getElementById('eventTotalTickets').value),
+                price: parseFloat(document.getElementById('eventPrice').value)
+            };
+
+            let url = id ? `/api/events/${id}/update/` : '/api/events/create/';
+            let method = id ? 'PUT' : 'POST';
+
+            showLoading();
+            fetch(url, {
+                method: method,
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(eventData)
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    showAlert('success', `Event ${id ? 'updated' : 'created'} successfully`);
+                    closeModal('eventModal');
+                    loadEvents();
+                    loadDashboardStats();
+                } else {
+                    showAlert('danger', data.error || 'Failed to save event');
+                }
+            })
+            .catch(error => {
+                console.error('Save event error:', error);
+                showAlert('danger', 'Failed to save event');
+            })
+            .finally(() => {
+                hideLoading();
+            });
+        };
+
+        window.confirmDeleteEvent = function(id) {
+            currentItemId = id;
+            document.getElementById('confirmMessage').innerText = 'Delete event? This action cannot be undone.';
+            document.getElementById('confirmBtn').onclick = () => {
+                showLoading();
+                fetch(`/api/events/${currentItemId}/delete/`, { method: 'POST' })
+                    .then(response => response.json())
+                    .then(data => {
+                        if (data.success) {
+                            showAlert('success', 'Event deleted');
+                            loadEvents();
+                            loadDashboardStats();
+                        } else {
+                            showAlert('danger', data.error || 'Failed to delete event');
+                        }
+                    })
+                    .catch(error => {
+                        console.error('Delete error:', error);
+                        showAlert('danger', 'Failed to delete event');
+                    })
+                    .finally(() => {
+                        hideLoading();
+                        closeModal('confirmModal');
+                    });
+            };
+            openModal('confirmModal');
+        };
+
+        window.confirmCancelEvent = function(id) {
+            currentItemId = id;
+            document.getElementById('confirmMessage').innerText = 'Cancel event? All tickets will be invalidated.';
+            document.getElementById('confirmBtn').onclick = () => {
+                showLoading();
+                fetch(`/api/events/${currentItemId}/cancel/`, { method: 'POST' })
+                    .then(response => response.json())
+                    .then(data => {
+                        if (data.success) {
+                            showAlert('warning', 'Event cancelled');
+                            loadEvents();
+                            loadDashboardStats();
+                        } else {
+                            showAlert('danger', data.error || 'Failed to cancel event');
+                        }
+                    })
+                    .catch(error => {
+                        console.error('Cancel error:', error);
+                        showAlert('danger', 'Failed to cancel event');
+                    })
+                    .finally(() => {
+                        hideLoading();
+                        closeModal('confirmModal');
+                    });
+            };
+            openModal('confirmModal');
+        };
+
+        // Event search
+        document.getElementById('eventSearch')?.addEventListener('input', function(e) {
+            let term = e.target.value.toLowerCase();
+            let filtered = events.filter(ev => 
+                ev.name.toLowerCase().includes(term) || 
+                ev.venue.toLowerCase().includes(term)
+            );
+            displayEvents(filtered);
+        });
+
+        // ==================== MANAGE EVENTS TAB ====================
+        function loadManageEvents() {
+            fetch('/api/events/')
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        displayManageEvents(data.events);
+                    }
+                })
+                .catch(error => {
+                    console.error('Failed to load manage events:', error);
+                });
+        }
+
+        function displayManageEvents(evs) {
+            let tbody = document.getElementById('manageEventsTable');
+            if (!tbody) return;
+            
+            if (!evs || evs.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="6">No events found</td></tr>';
+                return;
+            }
+
+            tbody.innerHTML = evs.map(e => {
+                let sold = e.total_tickets - e.available_tickets;
+                let revenue = sold * parseFloat(e.price);
+                let status = e.available_tickets === 0 ? 'Sold Out' : 
+                            e.date < new Date().toISOString() ? 'Past' : 'Active';
+                
+                return `<tr>
+                    <td>${escapeHtml(e.name)}</td>
+                    <td>${formatDateTime(e.date)}</td>
+                    <td>${sold}/${e.total_tickets}</td>
+                    <td>$${revenue.toFixed(2)}</td>
+                    <td><span class="badge ${status === 'Active' ? 'badge-success' : 'badge-warning'}">${status}</span></td>
+                    <td><div class="action-btns">
+                        <button class="btn-icon view" onclick="viewEvent(${e.id})">view</button>
+                        <button class="btn-icon edit" onclick="editEvent(${e.id})">edit</button>
+                    </div></td>
+                </tr>`;
+            }).join('');
+        }
+
+        document.getElementById('manageSearch')?.addEventListener('input', function(e) {
+            let term = e.target.value.toLowerCase();
+            let filtered = events.filter(ev => ev.name.toLowerCase().includes(term));
+            displayManageEvents(filtered);
+        });
+
+        // ==================== TICKET VERIFICATION ====================
+        function initScanner() {
+            if (document.getElementById('qr-reader') && !qrScanner) {
+                try {
+                    qrScanner = new Html5Qrcode("qr-reader");
+                    qrScanner.start(
+                        { facingMode: "environment" }, 
+                        { fps: 5, qrbox: 200 }, 
+                        (decodedText) => { verifyTicket(decodedText); },
+                        () => {}
+                    ).catch(e => console.log('Scanner start error:', e));
+                } catch(e) {
+                    console.log('Scanner init error:', e);
+                }
+            }
+        }
+
+        window.verifyTicket = function(code) {
+            showLoading();
+            fetch('/api/verify-ticket/', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ qr_code: code })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    currentTicketForMark = data.ticket;
+                    displayTicketInfo(data.ticket);
+                    if (navigator.vibrate) navigator.vibrate(200);
+                } else {
+                    showAlert('danger', data.error || 'Invalid ticket');
+                    document.getElementById('verificationResult').style.display = 'none';
+                }
+            })
+            .catch(error => {
+                console.error('Verify error:', error);
+                showAlert('danger', 'Failed to verify ticket');
+            })
+            .finally(() => {
+                hideLoading();
+            });
+        };
+
+        window.manualVerifyTicket = function(code) {
+            if (code && code.length > 0) {
+                verifyTicket(code);
+            }
+        };
+
+        function displayTicketInfo(ticket) {
+            let resultDiv = document.getElementById('verificationResult');
+            let ticketInfo = document.getElementById('ticketInfo');
+            
+            ticketInfo.innerHTML = `
+                <div class="info-item"><span class="label">Ticket ID</span><span class="value">${ticket.id}</span></div>
+                <div class="info-item"><span class="label">Event</span><span class="value">${escapeHtml(ticket.event_name)}</span></div>
+                <div class="info-item"><span class="label">Owner</span><span class="value">${escapeHtml(ticket.owner)}</span></div>
+                <div class="info-item"><span class="label">Status</span><span class="value"><span class="badge badge-success">${ticket.status}</span></span></div>
+            `;
+            resultDiv.style.display = 'block';
+        }
+
+        window.markTicketAsUsed = function() {
+            if (!currentTicketForMark) return;
+            
+            showLoading();
+            fetch('/api/mark-ticket-used/', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ ticket_id: currentTicketForMark.id })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    showAlert('success', 'Ticket marked as used');
+                    document.getElementById('verificationResult').style.display = 'none';
+                    currentTicketForMark = null;
+                } else {
+                    showAlert('danger', data.error || 'Failed to mark ticket');
+                }
+            })
+            .catch(error => {
+                console.error('Mark used error:', error);
+                showAlert('danger', 'Failed to mark ticket');
+            })
+            .finally(() => {
+                hideLoading();
+            });
+        };
+
+        // ==================== BULK UPLOAD ====================
+        window.uploadEvents = function() {
+            let fileInput = document.getElementById('eventFile');
+            let file = fileInput.files[0];
+            
+            if (!file) {
+                showAlert('warning', 'Please select a file');
+                return;
+            }
+
+            let formData = new FormData();
+            formData.append('file', file);
+
+            showLoading();
+            fetch('/api/events/upload/', {
+                method: 'POST',
+                body: formData
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    showAlert('success', `${data.events_created} events uploaded successfully`);
+                    fileInput.value = '';
+                    loadEvents();
+                    loadDashboardStats();
+                } else {
+                    showAlert('danger', data.error || 'Upload failed');
+                }
+            })
+            .catch(error => {
+                console.error('Upload error:', error);
+                showAlert('danger', 'Upload failed');
+            })
+            .finally(() => {
+                hideLoading();
+            });
+        };
+
+        // ==================== TRANSFER MANAGEMENT ====================
+        function loadTransfers() {
+            fetch('/api/transfers/?status=pending')
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        displayTransfers(data.transfers);
+                    }
+                })
+                .catch(error => {
+                    console.error('Failed to load transfers:', error);
+                });
+        }
+
+        function displayTransfers(transfers) {
+            let tbody = document.getElementById('transfersTable');
+            if (!tbody) return;
+
+            if (!transfers || transfers.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="8">No pending transfers</td></tr>';
+                return;
+            }
+
+            tbody.innerHTML = transfers.map(t => `
+                <tr>
+                    <td>#${t.ticket_id}</td>
+                    <td>${escapeHtml(t.event_name)}</td>
+                    <td>${escapeHtml(t.from_user)}</td>
+                    <td>${escapeHtml(t.to_user)}</td>
+                    <td>$${parseFloat(t.transfer_fee).toFixed(2)}</td>
+                    <td>${formatDateTime(t.expires_at)}</td>
+                    <td><span class="badge badge-warning">${t.status}</span></td>
+                    <td><div class="action-btns">
+                        <button class="btn-icon verify" onclick="approveTransfer(${t.id})">approve</button>
+                        <button class="btn-icon delete" onclick="rejectTransfer(${t.id})">reject</button>
+                    </div></td>
+                </tr>
+            `).join('');
+        }
+
+        window.approveTransfer = function(id) {
+            showLoading();
+            fetch(`/api/transfers/${id}/approve/`, { method: 'POST' })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        showAlert('success', 'Transfer approved');
+                        loadTransfers();
+                    } else {
+                        showAlert('danger', data.error || 'Failed to approve');
+                    }
+                })
+                .catch(error => {
+                    console.error('Approve error:', error);
+                    showAlert('danger', 'Failed to approve transfer');
+                })
+                .finally(() => {
+                    hideLoading();
+                });
+        };
+
+        window.rejectTransfer = function(id) {
+            showLoading();
+            fetch(`/api/transfers/${id}/reject/`, { method: 'POST' })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        showAlert('warning', 'Transfer rejected');
+                        loadTransfers();
+                    } else {
+                        showAlert('danger', data.error || 'Failed to reject');
+                    }
+                })
+                .catch(error => {
+                    console.error('Reject error:', error);
+                    showAlert('danger', 'Failed to reject transfer');
+                })
+                .finally(() => {
+                    hideLoading();
+                });
+        };
+
+        // ==================== SQUAD MANAGEMENT ====================
+        function loadSquads() {
+            fetch('/api/squads/')
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        displaySquads(data.squads);
+                    }
+                })
+                .catch(error => {
+                    console.error('Failed to load squads:', error);
+                });
+        }
+
+        function displaySquads(squads) {
+            let tbody = document.getElementById('squadsTable');
+            if (!tbody) return;
+
+            if (!squads || squads.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="6">No squads found</td></tr>';
+                return;
+            }
+
+            tbody.innerHTML = squads.map(s => `
+                <tr>
+                    <td><strong>${escapeHtml(s.name)}</strong></td>
+                    <td>${escapeHtml(s.event_name)}</td>
+                    <td>${s.member_count}</td>
+                    <td>${s.tickets_assigned || 0}</td>
+                    <td>${formatDateTime(s.created_at)}</td>
+                    <td><div class="action-btns">
+                        <button class="btn-icon view" onclick="viewSquad(${s.id})">view</button>
+                    </div></td>
+                </tr>
+            `).join('');
+        }
+
+        window.showCreateSquadModal = function() {
+            // Load events for dropdown
+            fetch('/api/events/')
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        let sel = document.getElementById('squadEvent');
+                        sel.innerHTML = '<option value="">Select event</option>';
+                        data.events.forEach(e => {
+                            sel.innerHTML += `<option value="${e.id}">${escapeHtml(e.name)} - ${formatDateTime(e.date)}</option>`;
+                        });
+                        openModal('squadModal');
+                    }
+                })
+                .catch(error => {
+                    console.error('Failed to load events:', error);
+                });
+        };
+
+        window.createSquad = function() {
+            let squadData = {
+                name: document.getElementById('squadName').value,
+                event_id: document.getElementById('squadEvent').value,
+                members: document.getElementById('squadMembers').value.split(',').map(m => m.trim()).filter(m => m)
+            };
+
+            if (!squadData.name || !squadData.event_id) {
+                showAlert('warning', 'Please fill all required fields');
+                return;
+            }
+
+            showLoading();
+            fetch('/api/squads/create/', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(squadData)
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    showAlert('success', 'Squad created');
+                    closeModal('squadModal');
+                    loadSquads();
+                    document.getElementById('squadForm').reset();
+                } else {
+                    showAlert('danger', data.error || 'Failed to create squad');
+                }
+            })
+            .catch(error => {
+                console.error('Create squad error:', error);
+                showAlert('danger', 'Failed to create squad');
+            })
+            .finally(() => {
+                hideLoading();
+            });
+        };
+
+        window.viewSquad = function(id) {
+            fetch(`/api/squads/${id}/`)
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        let squad = data.squad;
+                        let membersList = squad.members.map(m => 
+                            `${m.username} (${m.email})${m.ticket_id ? ' - has ticket' : ''}`
+                        ).join('\n');
+                        
+                        showAlert('info', 
+                            `<strong>${escapeHtml(squad.name)}</strong><br>
+                            Event: ${escapeHtml(squad.event_name)}<br>
+                            Members (${squad.members.length}):<br>${escapeHtml(membersList)}`
+                        );
+                    }
+                })
+                .catch(error => {
+                    console.error('View squad error:', error);
+                });
+        };
+
+        // ==================== REPORTS ====================
+        function loadReports() {
+            let period = document.getElementById('reportPeriod')?.value || 'month';
+            
+            fetch(`/api/reports/?period=${period}`)
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        document.getElementById('monthlyRevenue').innerText = '$' + data.summary.total_revenue.toFixed(2);
+                        document.getElementById('avgTicketPrice').innerText = '$' + data.summary.avg_ticket_price.toFixed(2);
+                        document.getElementById('sellThroughRate').innerText = data.summary.sell_through_rate + '%';
+                        
+                        if (revenueChart) revenueChart.destroy();
+                        
+                        let ctx = document.getElementById('revenueChart').getContext('2d');
+                        revenueChart = new Chart(ctx, {
+                            type: 'line',
+                            data: {
+                                labels: data.revenue_chart.labels,
+                                datasets: [{
+                                    label: 'Revenue ($)',
+                                    data: data.revenue_chart.data,
+                                    borderColor: '#b30000',
+                                    backgroundColor: 'rgba(179,0,0,0.1)',
+                                    tension: 0.3,
+                                    fill: true
+                                }]
+                            },
+                            options: {
+                                responsive: true,
+                                maintainAspectRatio: false,
+                                plugins: {
+                                    legend: { display: false }
+                                },
+                                scales: {
+                                    y: {
+                                        beginAtZero: true,
+                                        ticks: {
+                                            callback: function(value) {
+                                                return '$' + value;
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        });
+                    }
+                })
+                .catch(error => {
+                    console.error('Failed to load reports:', error);
+                });
+        }
+
+        window.generateReport = function() {
+            let period = document.getElementById('reportPeriod')?.value || 'month';
+            window.location.href = `/api/reports/export/?period=${period}`;
+        };
+
+        // ==================== UTILITY FUNCTIONS ====================
+        window.logout = function() {
+            fetch('/api/logout/', { method: 'POST' })
+                .then(() => {
+                    window.location.href = '/login/';
+                })
+                .catch(() => {
+                    window.location.href = '/login/';
+                });
+        };
+
+        window.openModal = function(id) {
+            document.getElementById(id).classList.add('active');
+        };
+
+        window.closeModal = function(id) {
+            document.getElementById(id).classList.remove('active');
+        };
+
+        function showLoading() {
+            document.getElementById('loadingSpinner').classList.add('active');
+        }
+
+        function hideLoading() {
+            document.getElementById('loadingSpinner').classList.remove('active');
+        }
+
+        function showAlert(type, msg) {
+            let a = document.createElement('div');
+            a.className = `alert alert-${type}`;
+            a.innerHTML = `<span>${msg}</span><button class="close-alert" onclick="this.parentElement.remove()">&times;</button>`;
+            document.querySelector('.dashboard-container').prepend(a);
+            setTimeout(() => {
+                if (a.parentNode) a.remove();
+            }, 5000);
+        }
+
+        function escapeHtml(text) {
+            if (!text) return '';
+            return String(text).replace(/[&<>"]/g, function(m) {
+                return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[m];
+            });
+        }
+
+        function formatDateTime(d) {
+            if (!d) return '';
+            let date = new Date(d);
+            return date.toLocaleString('en-US', {
+                month: 'short',
+                day: 'numeric',
+                hour: '2-digit',
+                minute: '2-digit'
+            });
+        }
+
+        function formatDateTimeForInput(d) {
+            if (!d) return '';
+            let date = new Date(d);
+            return date.toISOString().slice(0, 16);
+        }
+
+        function setupListeners() {
+            window.addEventListener('click', e => {
+                if (e.target.classList.contains('modal')) {
+                    e.target.classList.remove('active');
+                }
+            });
+
+            document.addEventListener('keydown', e => {
+                if (e.key === 'Escape') {
+                    document.querySelectorAll('.modal.active').forEach(m => {
+                        m.classList.remove('active');
+                    });
+                }
+            });
+        }
+
+        // Cleanup scanner on page unload
+        window.addEventListener('beforeunload', function() {
+            if (qrScanner && qrScanner.isScanning) {
+                qrScanner.stop().catch(() => {});
+            }
+        });
+    })();
+</script>
+</body>
+</html>

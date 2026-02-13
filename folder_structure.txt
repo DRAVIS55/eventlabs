@@ -1,0 +1,243 @@
+festflow_os/
+│
+├── manage.py
+├── requirements.txt
+├── .env
+├── README.md
+│
+├── config/                         # Project configuration
+│   ├── __init__.py
+│   ├── settings.py
+│   ├── urls.py
+│   ├── asgi.py
+│   └── wsgi.py
+│
+├── apps/                            # All Django apps
+│   ├── __init__.py
+│   │
+│   ├── accounts/                    # User authentication & profiles
+│   │   ├── __init__.py
+│   │   ├── admin.py
+│   │   ├── apps.py
+│   │   ├── models.py
+│   │   ├── views.py
+│   │   ├── urls.py
+│   │   ├── forms.py
+│   │   ├── signals.py
+│   │   └── templates/
+│   │       └── accounts/
+│   │           ├── login.html
+│   │           ├── register.html
+│   │           ├── profile.html
+│   │           └── dashboard.html
+│   │
+│   ├── tickets/                     # SecureSwap Module
+│   │   ├── __init__.py
+│   │   ├── admin.py
+│   │   ├── apps.py
+│   │   ├── models.py                 # Ticket, Event, QRCode models
+│   │   ├── views.py                   # QR generation, validation views
+│   │   ├── urls.py
+│   │   ├── utils.py                   # QR generator, encryption helpers
+│   │   ├── signals.py                  # Auto-invalidate old QR on transfer
+│   │   ├── tasks.py                    # Celery tasks for QR refresh
+│   │   ├── validators.py                # QR validation logic
+│   │   └── templates/
+│   │       └── tickets/
+│   │           ├── buy_ticket.html
+│   │           ├── my_tickets.html
+│   │           ├── ticket_detail.html
+│   │           ├── transfer_ticket.html
+│   │           ├── validate_ticket.html    # Scanner interface
+│   │           └── partials/
+│   │               ├── qr_display.html
+│   │               └── ticket_card.html
+│   │
+│   ├── vendors/                      # VendorConnect Module
+│   │   ├── __init__.py
+│   │   ├── admin.py
+│   │   ├── apps.py
+│   │   ├── models.py                 # Vendor, Inventory, Transaction
+│   │   ├── views.py                   # Vendor dashboard, stock updates
+│   │   ├── urls.py
+│   │   ├── api.py                     # Real-time stock API endpoints
+│   │   ├── signals.py                  # Low stock alerts
+│   │   └── templates/
+│   │       └── vendors/
+│   │           ├── dashboard.html
+│   │           ├── inventory.html
+│   │           ├── sales_history.html
+│   │           ├── transactions.html
+│   │           └── partials/
+│   │               ├── stock_alert.html
+│   │               └── sales_chart.html
+│   │
+│   ├── payments/                     # M-Pesa Integration
+│   │   ├── __init__.py
+│   │   ├── admin.py
+│   │   ├── apps.py
+│   │   ├── models.py                 # Payment, Wallet, Payout
+│   │   ├── views.py                   # Payment processing
+│   │   ├── urls.py
+│   │   ├── mpesa.py                    # M-Pesa API client
+│   │   ├── utils.py                     # Payment helpers
+│   │   ├── webhooks.py                  # M-Pesa callback handlers
+│   │   └── templates/
+│   │       └── payments/
+│   │           ├── wallet.html
+│   │           ├── topup.html
+│   │           ├── payment_history.html
+│   │           └── receipt.html
+│   │
+│   ├── safety/                       # Blue Light Safety Feature
+│   │   ├── __init__.py
+│   │   ├── admin.py
+│   │   ├── apps.py
+│   │   ├── models.py                 # EmergencyAlert, SecurityTeam
+│   │   ├── views.py                   # Emergency button handler
+│   │   ├── urls.py
+│   │   ├── consumers.py                # WebSocket for real-time alerts
+│   │   └── templates/
+│   │       └── safety/
+│   │           ├── emergency_button.html
+│   │           ├── security_dashboard.html
+│   │           └── alerts_history.html
+│   │
+│   ├── analytics/                    # AI & Data Intelligence Layer
+│   │   ├── __init__.py
+│   │   ├── admin.py
+│   │   ├── apps.py
+│   │   ├── models.py                 # EventMetrics, CrowdData
+│   │   ├── views.py                   # Analytics dashboard
+│   │   ├── urls.py
+│   │   ├── fraud_detection.py          # Pattern detection algorithms
+│   │   ├── forecasting.py               # Revenue predictions
+│   │   ├── sentiment.py                  # Feedback analysis
+│   │   ├── heatmap.py                     # Crowd density visualization
+│   │   └── templates/
+│   │       └── analytics/
+│   │           ├── organizer_dashboard.html
+│   │           ├── event_insights.html
+│   │           ├── fraud_reports.html
+│   │           └── heatmap_view.html
+│   │
+│   └── core/                         # Core utilities & shared models
+│       ├── __init__.py
+│       ├── admin.py
+│       ├── apps.py
+│       ├── models.py                 # Base models, mixins
+│       ├── utils.py                    # Shared utilities
+│       ├── decorators.py
+│       ├── middleware.py
+│       └── context_processors.py
+│
+├── static/                           # Global static files
+│   ├── css/
+│   │   ├── main.css
+│   │   ├── tailwind.css
+│   │   ├── components/
+│   │   │   ├── buttons.css
+│   │   │   ├── cards.css
+│   │   │   ├── forms.css
+│   │   │   └── modals.css
+│   │   └── pages/
+│   │       ├── dashboard.css
+│   │       ├── tickets.css
+│   │       └── vendor.css
+│   │
+│   ├── js/
+│   │   ├── main.js
+│   │   ├── api/
+│   │   │   ├── client.js
+│   │   │   ├── tickets.js
+│   │   │   ├── vendors.js
+│   │   │   └── payments.js
+│   │   │
+│   │   ├── modules/
+│   │   │   ├── qr-scanner.js
+│   │   │   ├── realtime-stock.js
+│   │   │   ├── emergency-alert.js
+│   │   │   ├── mpesa-payment.js
+│   │   │   └── websocket-handler.js
+│   │   │
+│   │   ├── vendors/
+│   │   │   ├── dashboard.js
+│   │   │   ├── inventory.js
+│   │   │   └── sales.js
+│   │   │
+│   │   ├── safety/
+│   │   │   └── blue-light.js
+│   │   │
+│   │   └── analytics/
+│   │       ├── charts.js
+│   │       ├── heatmap.js
+│   │       └── reports.js
+│   │
+│   ├── images/
+│   │   ├── logos/
+│   │   ├── icons/
+│   │   └── backgrounds/
+│   │
+│   └── vendors/                      # Third-party libraries
+│       ├── qrcode.min.js
+│       ├── chart.js
+│       ├── socket.io.js
+│       └── tailwind.css
+│
+├── templates/                        # Global templates
+│   ├── base.html
+│   ├── includes/
+│   │   ├── header.html
+│   │   ├── footer.html
+│   │   ├── navigation.html
+│   │   └── alerts.html
+│   │
+│   ├── components/
+│   │   ├── buttons.html
+│   │   ├── cards.html
+│   │   ├── modals.html
+│   │   └── forms.html
+│   │
+│   └── pages/
+│       ├── index.html
+│       ├── about.html
+│       ├── contact.html
+│       ├── events.html
+│       └── 404.html
+│
+├── media/                            # User uploaded files
+│   ├── profile_pics/
+│   ├── event_banners/
+│   └── qr_codes/
+│
+├── staticfiles/                      # Collected static files (production)
+│
+├── logs/                             # Application logs
+│   ├── django.log
+│   ├── payments.log
+│   └── security.log
+│
+├── scripts/                          # Utility scripts
+│   ├── seed_data.py
+│   ├── generate_test_tickets.py
+│   ├── simulate_crowd.py
+│   └── backup_db.sh
+│
+├── docs/                             # Documentation
+│   ├── api/
+│   ├── database_schema.md
+│   └── deployment_guide.md
+│
+├── tests/                            # Test files
+│   ├── test_models.py
+│   ├── test_views.py
+│   ├── test_api.py
+│   ├── test_websockets.py
+│   └── test_integration.py
+│
+├── .gitignore
+├── docker-compose.yml
+├── Dockerfile
+├── nginx.conf
+├── gunicorn.conf.py
+└── celery.py                         # Celery configuration for async tasks
